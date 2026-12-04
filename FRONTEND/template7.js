@@ -13,7 +13,50 @@ initResumeEditor({
         const esc = v => String(v == null ? '' : v)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+        // Estimate wrapped text height so the header divider can move down
+        // when the profile summary becomes longer.
+        const estimateTextHeight = (value, width, size, lineHeight = 1.45) => {
+            const text = String(value || '');
+            if (!text.trim()) return 0;
+
+            const charsPerLine = Math.max(
+                15,
+                Math.floor(width / (size * 0.52))
+            );
+
+            let totalLines = 0;
+
+            text.split('\n').forEach(paragraph => {
+                const words = paragraph.split(/\s+/).filter(Boolean);
+                let currentLine = '';
+
+                if (!words.length) {
+                    totalLines++;
+                    return;
+                }
+
+                words.forEach(word => {
+                    const next = currentLine
+                        ? currentLine + ' ' + word
+                        : word;
+
+                    if (next.length > charsPerLine && currentLine) {
+                        totalLines++;
+                        currentLine = word;
+                    } else {
+                        currentLine = next;
+                    }
+                });
+
+                if (currentLine) totalLines++;
+            });
+
+            return totalLines * size * lineHeight;
+        };
 
         // ==========================================
         // SECTION ORDER
@@ -190,12 +233,12 @@ initResumeEditor({
                             <span>${esc(l.name)}</span>
 
                             ${l.level
-                            ? `<span style="
+                                ? `<span style="
                                         font-size:${fontSize}px;
                                         opacity:0.8;
                                     ">(${esc(l.level)})</span>`
-                            : ''
-                        }
+                                : ''
+                            }
                         </div>
                     `;
                 });
@@ -231,11 +274,11 @@ initResumeEditor({
                             </div>
 
                             ${e.course
-                            ? `<div style="font-size:${fontSize + 1}px;">
+                                ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(e.course)}
                                     </div>`
-                            : ''
-                        }
+                                : ''
+                            }
                         </div>
                     `;
                 });
@@ -337,12 +380,12 @@ initResumeEditor({
                                 ${esc(a.name)}
 
                                 ${a.issuer
-                            ? '<br><span style="font-size:' +
-                            fontSize + 'px;">' +
-                            esc(a.issuer) +
-                            '</span>'
-                            : ''
-                        }
+                                    ? '<br><span style="font-size:' +
+                                        fontSize + 'px;">' +
+                                        esc(a.issuer) +
+                                        '</span>'
+                                    : ''
+                                }
                             </span>
 
                             <span style="opacity:0.8;">
@@ -382,18 +425,18 @@ initResumeEditor({
                             </div>
 
                             ${c.org
-                            ? `<div style="font-size:${fontSize + 1}px;">
+                                ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(c.org)}
                                     </div>`
-                            : ''
-                        }
+                                : ''
+                            }
 
                             ${c.date
-                            ? `<div style="font-size:${fontSize + 1}px;">
+                                ? `<div style="font-size:${fontSize + 1}px;">
                                         ${esc(c.date)}
                                     </div>`
-                            : ''
-                        }
+                                : ''
+                            }
                         </div>
                     `;
                 });
@@ -434,22 +477,23 @@ initResumeEditor({
         };
 
         // ==========================================
-        // DECORATIVE CIRCLE
-        // A little bigger than the photo (160px) and centered behind it,
-        // so it frames the photo and never reaches the divider or the contact icons.
+        // DECORATIVE CIRCLE AND PHOTO
+        // Moved toward the upper-left corner.
         // ==========================================
 
         const PHOTO_SIZE = 160;
-        const PHOTO_LEFT = 40;
-        const PHOTO_TOP = 40;
-        const CIRCLE_SIZE = PHOTO_SIZE + 30;   // 15px ring around the photo
-        const CIRCLE_LEFT = PHOTO_LEFT - 15;
-        const CIRCLE_TOP = PHOTO_TOP - 15;
+        const PHOTO_LEFT = 15;
+        const PHOTO_TOP = 15;
+
+        const CIRCLE_SIZE = PHOTO_SIZE + 30;
+        const CIRCLE_LEFT = 0;
+        const CIRCLE_TOP = 0;
 
         buildHtmlElement({
             left: CIRCLE_LEFT,
             top: CIRCLE_TOP,
             width: CIRCLE_SIZE,
+            height: CIRCLE_SIZE,
             html: `
                 <div style="
                     width:${CIRCLE_SIZE}px;
@@ -479,15 +523,37 @@ initResumeEditor({
         // FIXED NAME, JOB TITLE, AND SUMMARY
         // ==========================================
 
+        const headerTop = 40;
+        const headerLeft = 230;
+        const headerWidth = 520;
+
+        const nameHeight = fontSize * 2.2 * 1.15;
+        const jobTitleHeight = (fontSize + 3) * 1.3;
+
+        const summaryHeight = data.summary
+            ? estimateTextHeight(
+                data.summary,
+                headerWidth - 40,
+                fontSize + 1,
+                1.45
+            )
+            : 0;
+
+        const headerHeight =
+            nameHeight +
+            6 +
+            jobTitleHeight +
+            12 +
+            (data.summary ? summaryHeight + 10 : 0);
+
         const header = `
             <div style="
                 margin-left:20px;
-                width: 100%;
-                max-width: 520px;
-                box-sizing: border-box;
-                overflow-wrap: anywhere;
-                word-wrap: break-word;
-                word-break: break-word;
+                width:calc(100% - 20px);
+                box-sizing:border-box;
+                overflow-wrap:anywhere;
+                word-wrap:break-word;
+                word-break:break-word;
             ">
                 <div style="
                     font-family:'Playfair Display',serif;
@@ -495,7 +561,7 @@ initResumeEditor({
                     font-weight:700;
                     text-transform:uppercase;
                     margin-bottom:6px;
-                    line-height: 1.15;
+                    line-height:1.15;
                 ">
                     ${esc(data.name)}
                 </div>
@@ -503,40 +569,48 @@ initResumeEditor({
                 <div style="
                     font-size:${fontSize + 3}px;
                     margin-bottom:12px;
-                    line-height: 1.3;
+                    line-height:1.3;
                 ">
                     ${esc(data.jobtitle)}
                 </div>
 
                 ${data.summary
-                ? `<div style="
+                    ? `<div style="
                             font-size:${fontSize + 1}px;
                             line-height:1.45;
-                            max-height: 130px;
-                            overflow: hidden;
+                            white-space:pre-wrap;
+                            overflow-wrap:anywhere;
                         ">
                             ${esc(data.summary)}
                         </div>`
-                : ''
-            }
+                    : ''
+                }
             </div>
         `;
 
         buildHtmlElement({
-            left: 230,
-            top: 40,
-            width: 520,
+            left: headerLeft,
+            top: headerTop,
+            width: headerWidth,
+            height: headerHeight,
             html: header
         });
 
         // ==========================================
-        // FIXED HORIZONTAL DIVIDER
+        // DYNAMIC HORIZONTAL DIVIDER
+        // Moves down when the summary needs more room.
         // ==========================================
+
+        const dividerTop = Math.max(
+            280,
+            headerTop + headerHeight + 20
+        );
 
         buildHtmlElement({
             left: 0,
-            top: 280,
+            top: dividerTop,
             width: 794,
+            height: 1,
             html: `
                 <div style="
                     width:794px;
@@ -545,6 +619,9 @@ initResumeEditor({
                 "></div>
             `
         });
+
+        // All content below the header begins after the divider.
+        const contentTop = dividerTop + 20;
 
         // ==========================================
         // FIXED CONTACT INFORMATION
@@ -603,12 +680,14 @@ initResumeEditor({
 
         buildHtmlElement({
             left: 310,
-            top: 300,
+            top: contentTop,
             width: 2,
+            height: Math.max(0, 1123 - contentTop),
             html: `
                 <div style="
                     width:1px;
-                    height:780px;
+                    height:100%;
+                    min-height:1px;
                     background:#111;
                 "></div>
             `
@@ -646,7 +725,7 @@ initResumeEditor({
 
         buildHtmlElement({
             left: 50,
-            top: 300,
+            top: contentTop,
             width: 240,
             html: side
         });
@@ -667,7 +746,7 @@ initResumeEditor({
 
         buildHtmlElement({
             left: 340,
-            top: 300,
+            top: contentTop,
             width: 420,
             html: main
         });
