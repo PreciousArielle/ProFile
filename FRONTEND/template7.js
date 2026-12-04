@@ -1,4 +1,3 @@
-
 initResumeEditor({
     templateNum: 7,
     storageKey: 'profile_canvas_state_t7',
@@ -435,17 +434,26 @@ initResumeEditor({
         };
 
         // ==========================================
-        // DECORATIVE CIRCLES
+        // DECORATIVE CIRCLE
+        // A little bigger than the photo (160px) and centered behind it,
+        // so it frames the photo and never reaches the divider or the contact icons.
         // ==========================================
 
+        const PHOTO_SIZE = 160;
+        const PHOTO_LEFT = 40;
+        const PHOTO_TOP = 40;
+        const CIRCLE_SIZE = PHOTO_SIZE + 30;   // 15px ring around the photo
+        const CIRCLE_LEFT = PHOTO_LEFT - 15;
+        const CIRCLE_TOP = PHOTO_TOP - 15;
+
         buildHtmlElement({
-            left: -80,
-            top: 80,
-            width: 320,
+            left: CIRCLE_LEFT,
+            top: CIRCLE_TOP,
+            width: CIRCLE_SIZE,
             html: `
                 <div style="
-                    width:280px;
-                    height:280px;
+                    width:${CIRCLE_SIZE}px;
+                    height:${CIRCLE_SIZE}px;
                     background:${accent};
                     border-radius:50%;
                 "></div>
@@ -459,10 +467,10 @@ initResumeEditor({
         if (data.photo) {
             buildImageElement({
                 src: data.photo,
-                left: 40,
-                top: 40,
-                width: 160,
-                height: 160,
+                left: PHOTO_LEFT,
+                top: PHOTO_TOP,
+                width: PHOTO_SIZE,
+                height: PHOTO_SIZE,
                 borderRadius: '50%'
             });
         }
@@ -599,7 +607,7 @@ initResumeEditor({
             width: 2,
             html: `
                 <div style="
-                    width:1px #E5E7EB;;
+                    width:1px;
                     height:780px;
                     background:#111;
                 "></div>
