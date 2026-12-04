@@ -439,9 +439,9 @@ initResumeEditor({
         // ==========================================
 
         buildHtmlElement({
-            left: -100,
-            top: -100,
-            width: 280,
+            left: -80,
+            top: 80,
+            width: 320,
             html: `
                 <div style="
                     width:280px;
@@ -599,7 +599,7 @@ initResumeEditor({
             width: 2,
             html: `
                 <div style="
-                    width:2px;
+                    width:1px #E5E7EB;;
                     height:780px;
                     background:#111;
                 "></div>
