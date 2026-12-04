@@ -482,11 +482,13 @@ initResumeEditor({
         // ==========================================
 
         const PHOTO_SIZE = 160;
-        const PHOTO_LEFT = 15;
+        // Center the photo/circle on the page's upper-left edge.
+        // This leaves half of the circular decoration outside the page.
+        const PHOTO_LEFT = -80;
         const PHOTO_TOP = 15;
 
         const CIRCLE_SIZE = PHOTO_SIZE + 30;
-        const CIRCLE_LEFT = 0;
+        const CIRCLE_LEFT = -95;
         const CIRCLE_TOP = 0;
 
         buildHtmlElement({
@@ -551,6 +553,7 @@ initResumeEditor({
                 margin-left:20px;
                 width:calc(100% - 20px);
                 box-sizing:border-box;
+                text-align:left;
                 overflow-wrap:anywhere;
                 word-wrap:break-word;
                 word-break:break-word;
@@ -578,6 +581,7 @@ initResumeEditor({
                     ? `<div style="
                             font-size:${fontSize + 1}px;
                             line-height:1.45;
+                            text-align:left;
                             white-space:pre-wrap;
                             overflow-wrap:anywhere;
                         ">
